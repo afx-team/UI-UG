@@ -71,13 +71,14 @@ class DslRenderer:
 
 def build_html(dsl_data, tailwind_css_path=None, font_ttf_path=None):
     renderer = DslRenderer()
+    code = dsl_data
+    data = None
     if isinstance(dsl_data, dict) and "dsl_code" in dsl_data:
         code = dsl_data["dsl_code"]
         mock = dsl_data.get("mock_data")
         data = json.loads(mock) if isinstance(mock, str) else mock
-    else:
-        code = dsl_data if isinstance(dsl_data, str) else json.dumps(dsl_data)
-        data = None
+    if not isinstance(code, (str, bytes, bytearray)):
+        code = json.dumps(code)
     if data is None:
         data = renderer.generate_mock_data(code)
     css_path = tailwind_css_path or os.getenv("TAILWIND_CSS_PATH")
